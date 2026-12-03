@@ -131,3 +131,25 @@ ion-modal.modal-vista-previa {
   --border-radius: 12px;
 }
 
+ion-content::part(scroll) {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: #b5b5b5 transparent;
+}
+
+/* Chrome, Edge y Safari */
+ion-content::part(scroll)::-webkit-scrollbar {
+  width: 5px;
+}
+
+ion-content::part(scroll)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+ion-content::part(scroll)::-webkit-scrollbar-thumb {
+  background: #b5b5b5;
+  border-radius: 10px;
+}
+
+ion-content::part(scroll)::-webkit-scrollbar-thumb:hover {
+  background: #e2650f;
+}

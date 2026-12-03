@@ -41,9 +41,11 @@ import { close, card, cog, desktopOutline, documentText, eye, home, lockClosed, 
   closeCircle,
   textOutline,
   layersOutline,
-  peopleOutline} from 'ionicons/icons';
+  peopleOutline,
+  walletOutline} from 'ionicons/icons';
 import { EncryptionInterceptor } from './app/interceptors/encryption.interceptor';
 import { ClientIdInterceptor } from './app/interceptors/client-id.iterceptor';
+import { AuthErrorInterceptor } from './app/interceptors/auth-error.interceptor';
 
 addIcons({
   'phone-portrait-outline': phonePortraitOutline,
@@ -131,7 +133,8 @@ addIcons({
   'download-outline':downloadOutline,
   'text-outline':textOutline,
   'layers-outline': layersOutline,
-  'people-outline':peopleOutline
+  'people-outline':peopleOutline,
+  'wallet-outline': walletOutline
 });
 
 
@@ -140,6 +143,7 @@ bootstrapApplication(AppComponent, {
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: HTTP_INTERCEPTORS, useClass: EncryptionInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: ClientIdInterceptor, multi: true},
+    { provide: HTTP_INTERCEPTORS, useClass: AuthErrorInterceptor, multi: true},
     provideIonicAngular(),
     importProvidersFrom(IonicModule),
     provideRouter(routes, withPreloading(PreloadAllModules), withHashLocation()),

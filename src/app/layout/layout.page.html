@@ -255,7 +255,7 @@
     </ion-toolbar>
   </ion-header>
 
-  <ion-content class="ion-padding">
+  <ion-content class="ion-padding" #content (click)="mostrarMenu = false">
     
     <div class="page-wrapper">
       <main class="page-body">
@@ -263,8 +263,34 @@
           <router-outlet></router-outlet>
         </div>
       </main>
-      <app-footer></app-footer>
+      <app-footer #footer></app-footer>
     </div>
+    <ion-fab
+      class="custom-fab"
+      vertical="bottom"
+      horizontal="end"
+      slot="fixed"
+      [style.bottom.px]="fabBottom"
+      (click)="$event.stopPropagation()">
+
+    <div class="fab-menu" *ngIf="mostrarMenu">
+
+      <ion-button expand="block" (click)="generarCertificado()">
+        <ion-icon name="document-text-outline" slot="start" color="white"></ion-icon>
+        Descargar certificado laboral
+      </ion-button>
+      <ion-button expand="block" (click)="generarDesprendible()">
+        <ion-icon name="wallet-outline" slot="start" color="white"></ion-icon>
+        Desprendible de pago
+      </ion-button>
+
+    </div>
+
+    <ion-fab-button (click)="mostrarMenu = !mostrarMenu">
+      <ion-icon [name]="mostrarMenu ? 'close' : 'add'" color="white"></ion-icon>
+    </ion-fab-button>
+
+  </ion-fab>
   </ion-content>
 </ion-page>
 </main>

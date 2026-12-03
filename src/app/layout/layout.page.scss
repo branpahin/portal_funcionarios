@@ -29,6 +29,34 @@ router-outlet {
   flex: 1 0 auto; // ocupa todo el espacio sobrante y empuja el footer abajo
 }
 
+.custom-fab {
+  right: 16px;
+  transition: bottom 0.25s ease-in-out;
+}
+
+.fab-menu {
+  position: absolute;
+  bottom: 65px;
+  right: 0;
+  width: 190px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  z-index: 10;
+
+  ion-button {
+    width: 100%;
+    margin: 0;
+    --border-radius: 25px;
+    --background: #e2650f;
+    --color: white;
+    font-size: 13px;
+    height: 42px;
+  }
+}
+
 app-footer {
   flex-shrink: 0;
   display: block;

@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, CUSTOM_ELEMENTS_SCHEMA, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonMenu, IonMenuButton, IonIcon, IonSelect, IonSelectOption} from '@ionic/angular/standalone';
+import { IonContent, IonHeader, IonTitle, IonToolbar, IonMenu, IonFab, IonMenuButton, IonIcon, IonSelect, IonSelectOption} from '@ionic/angular/standalone';
 import { Router, RouterModule } from '@angular/router';
 import { addIcons } from 'ionicons';
 import { home, person, people, chevronDown, chevronForward, options, filter, close, logOut, chevronUp, chevronBack } from 'ionicons/icons';
@@ -11,7 +11,7 @@ import { ModuleService } from 'src/services/modulos/module.service';
 import { PermisosService } from 'src/services/permisos.service';
 import { UserInteractionService } from 'src/services/user-interaction-service.service';
 import { ModalEditarFuncionarioPage } from '../models/modal-editar-funcionario/modal-editar-funcionario.page';
-import { ModalController } from '@ionic/angular';
+import { ModalController, AlertController } from '@ionic/angular';
 import { MenuStateService } from 'src/services/menu-state.service';
 import { SecureStorageService } from 'src/services/secure-storage.service';
 import { FooterComponent } from '../components/footer/footer.component';
@@ -29,11 +29,14 @@ interface MenuItem {
   templateUrl: './layout.page.html',
   styleUrls: ['./layout.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonSelect, IonSelectOption, IonTitle, IonToolbar, CommonModule, FormsModule, IonMenu,IonMenuButton,RouterModule,IonIcon, ReactiveFormsModule, FooterComponent],
+  imports: [IonContent, IonHeader, IonSelect, IonSelectOption, IonTitle, IonToolbar, CommonModule, FormsModule, IonMenu,IonMenuButton,RouterModule,IonIcon, ReactiveFormsModule, FooterComponent, IonFab],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
   
 })
 export class LayoutPage implements OnInit {
+  @ViewChild('content') content!: IonContent;
+  @ViewChild('footer', { read: ElementRef }) footer!: ElementRef;
+  
   menuItems: MenuItem[] = []
   funcionarios:number=0;
   param:any;
@@ -47,7 +50,13 @@ export class LayoutPage implements OnInit {
   isHome = false;
   isPlanBeneficios = false;
   isMobile = false;
+  mostrarMenu: boolean = false;
+  fabBottom = 2;
+
+  private footerObserver?: IntersectionObserver;
+
   constructor(private service:PortalService, 
+    private alertController: AlertController,
     private moduleService:ModuleService,
     private router: Router,
     private cdr: ChangeDetectorRef,
@@ -61,6 +70,55 @@ export class LayoutPage implements OnInit {
         this.isHome = this.router.url === '/layout/home';
         this.isPlanBeneficios= this.router.url === '/layout/portal-beneficios';
       });}
+
+      async ngAfterViewInit() {
+
+    // Posición inicial
+    this.actualizarPosicionFab();
+
+    // Obtener el contenedor de scroll de Ionic
+    const scrollElement = await this.content.getScrollElement();
+
+    // Observar la visibilidad del footer
+    this.footerObserver = new IntersectionObserver(
+      (entries) => {
+
+        const footerVisible = entries.some(
+          entry => entry.isIntersecting
+        );
+
+        if (footerVisible) {
+
+          // Cuando el footer aparece, colocar el FAB encima
+          const footerHeight =
+            this.footer.nativeElement.getBoundingClientRect().height;
+
+          this.fabBottom = footerHeight + 16;
+
+        } else {
+
+          // Cuando desaparece, recuperar posición normal
+          this.actualizarPosicionFab();
+
+        }
+
+      },
+      {
+        root: scrollElement,
+        threshold: 0
+      }
+    );
+
+    this.footerObserver.observe(this.footer.nativeElement);
+  }
+
+  actualizarPosicionFab() {
+    this.fabBottom = this.isMobile ? 8 : 8;
+  }
+
+  ngOnDestroy() {
+    this.footerObserver?.disconnect();
+  }
 
   async ngOnInit() {
     await this.checkScreenSize();
@@ -212,6 +270,171 @@ export class LayoutPage implements OnInit {
         this.UserInteractionService.presentToast(err.error.data.mensaje || err.error.data.error  || "Error desconocido, por favor contactese con el area encargada");
       }
     })
+  }
+
+  async generarCertificado() {
+
+    this.UserInteractionService.showLoading('Generando certificado...');
+
+    this.service.getGenerarCertificado().subscribe({
+      next: async (resp: any) => {
+
+        this.UserInteractionService.dismissLoading();
+
+        const blob = resp.body;
+
+        let fileName = 'Certificado.pdf';
+
+        const contentDisposition =
+          resp.headers.get('content-disposition');
+
+        if (contentDisposition) {
+
+          const match =
+            contentDisposition.match(/filename="?([^"]+)"?/);
+
+          if (match?.[1]) {
+            fileName = match[1];
+          }
+        }
+
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+
+        window.URL.revokeObjectURL(url);
+      },
+
+      error: (err) => {
+        this.UserInteractionService.dismissLoading();
+        console.error(err);
+      }
+    });
+  }
+
+  async generarDesprendible() {
+    
+    const params:any = await this.secureStorage.get('params');
+    const alert = await this.alertController.create({
+        header: 'Desprendible de pago',
+        message: 'Selecciona el período del desprendible que deseas descargar.',
+
+        inputs: [
+          {
+            name: 'anio',
+            type: 'number',
+            placeholder: 'Año (ej. 2026)',
+            value: new Date().getFullYear(),
+            attributes: {
+              min: 2000,
+              max: 2100
+            }
+          },
+          {
+            name: 'mes',
+            type: 'number',
+            placeholder: 'Mes (1 - 12)',
+            attributes: {
+              min: 1,
+              max: 12
+            }
+          },
+          {
+            name: 'quincena',
+            type: 'number',
+            placeholder: 'Quincena (1 o 2)',
+            attributes: {
+              min: 1,
+              max: 2
+            }
+          }
+        ],
+
+        buttons: [
+          {
+            text: 'Cancelar',
+            role: 'cancel'
+          },
+          {
+            text: 'Generar',
+            role: 'confirm'
+          }
+        ]
+      });
+
+      await alert.present();
+
+      const { role, data } = await alert.onDidDismiss();
+
+      if (role !== 'confirm') {
+        return;
+      }
+
+      const parametros = {
+        cedula: params.identificacion,
+        anio: Number(data.values.anio),
+        mes: Number(data.values.mes),
+        quincena: Number(data.values.quincena)
+      };
+
+      // Validar información
+      if (
+        !parametros.anio ||
+        parametros.anio < 2000 ||
+        parametros.anio > 2100 ||
+        !Number.isInteger(parametros.mes) ||
+        parametros.mes < 1 ||
+        parametros.mes > 12 ||
+        ![1, 2].includes(parametros.quincena)
+      ) {
+        this.UserInteractionService.presentAlertActions(
+          'Por favor, ingresa un período válido.'
+        );
+        return;
+      }
+
+      this.UserInteractionService.showLoading('Generando desprendible...');
+
+      this.service.getGenerarDesprendible(parametros).subscribe({
+
+        next: async (resp: any) => {
+
+          this.UserInteractionService.dismissLoading();
+
+          const blob = resp.body;
+
+          let fileName = 'Desprendible.pdf';
+
+          const contentDisposition =
+            resp.headers.get('content-disposition');
+
+          if (contentDisposition) {
+            const match = contentDisposition.match(/filename="?([^"]+)"?/);
+
+            if (match?.[1]) {
+              fileName = match[1];
+            }
+          }
+
+          const url = window.URL.createObjectURL(blob);
+
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          a.click();
+
+          window.URL.revokeObjectURL(url);
+        },
+
+        error: (err) => {
+          this.UserInteractionService.dismissLoading();
+          console.error(err);
+        }
+
+      });
   }
 
   toggleFiltros(data:any) {

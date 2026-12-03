@@ -52,6 +52,8 @@ export class PortalService {
   private GetCamposEstado = TypeServicio.GetCamposEstado
   private AprobarRechazarColaborador = TypeServicio.AprobarRechazarColaborador
   private GetRolesUsuario = TypeServicio.GetRolesUsuario
+  private GetCertificado = TypeServicio.GetCertificado
+  private GetDesprendible = TypeServicio.GetDesprendible
   private GetAplicativos = TypeServicio.GetAplicativos
   private GetMenu = TypeServicio.GetMenu
   private colaborador = TypeServicio.colaborador
@@ -167,6 +169,14 @@ export class PortalService {
     const params = new HttpParams()
         .set('ServerSide', pag)
     return this.httpService.GetFile(this.generarReporteXlsx,params);
+  }
+
+  getGenerarCertificado(): Observable<any>{
+    return this.httpService.PostCore(null,this.GetCertificado);
+  }
+
+  getGenerarDesprendible(data:any): Observable<any>{
+    return this.httpService.PostCore(data,this.GetDesprendible);
   }
 
   getGerencias(idGerencia:number): Observable<any>{

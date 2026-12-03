@@ -48,6 +48,8 @@ export enum TypeServicio{
     GetCamposEstado='Colaboradores/GetCamposEstado',
     AprobarRechazarColaborador='Colaboradores/AprobarRechazarColaborador',
     GetAplicativos='Colaboradores/GetAplicativos',
+    GetCertificado='Colaboradores/ObtenerCertificadoLaboral',
+    GetDesprendible='Colaboradores/ObtenerDesprendiblePago',
     GetMenu='Menu/ConsultarMenuPerfil',
     GetEmpresasFuncionario='TipoSolicitud/GetEmpresasFuncionario',
     GetTipoSolicitudesFuncionario='TipoSolicitud/GetTipoSolicitudesFuncionario',
