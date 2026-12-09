@@ -45,6 +45,7 @@
           </ion-icon>
 
           <ion-select
+            [disabled]="info"
             label="Tipo de solicitud"
             labelPlacement="stacked"
             placeholder="Selecciona un tipo de solicitud"
@@ -92,10 +93,26 @@
       <div class="solicitud-header">
 
         <div class="solicitud-titulo">
-          <h2>{{ tipoSolicitudSeleccionado.nombre }}</h2>
+          <div class="titulo-acciones">
+            <h2>{{ tipoSolicitudSeleccionado.nombre }}</h2>
+
+            <ion-button
+              *ngIf="info"
+              fill="clear"
+              size="small"
+              color="primary"
+              (click)="formSolicitud.enable(); editar = true">
+
+              <ion-icon name="create-outline" slot="start"></ion-icon>
+              Editar
+
+            </ion-button>
+          </div>
           <p>{{ tipoSolicitudSeleccionado.descripcion }}</p>
         </div>
+        <div>
 
+        </div>
         <div class="buscador-colaborador" *ngIf="!solicitud">
 
           <ion-searchbar
@@ -317,6 +334,7 @@
                       >
 
                         <input
+                          [disabled]="!editar"
                           type="radio"
                           [attr.name]="elemento.atributos['name']"
                           [attr.value]="elemento.atributos['value']"
@@ -396,6 +414,7 @@
                         type="button"
                         fill="outline"
                         size="small"
+                        [disabled]="!editar"
                         (click)="limpiarFirma(elemento.campo)"
                       >
                         <ion-icon
@@ -410,6 +429,7 @@
                         type="button"
                         fill="outline"
                         size="small"
+                        [disabled]="!editar"
                         (click)="seleccionarImagenFirma(elemento.campo)"
                       >
                         <ion-icon
@@ -423,6 +443,7 @@
                       <ion-button
                         type="button"
                         size="small"
+                        [disabled]="!editar"
                         (click)="guardarFirma(elemento.campo)"
                       >
                         <ion-icon
@@ -481,6 +502,7 @@
 
                     <ion-checkbox
                       class="checkbox-documento"
+                      [disabled]="!editar"
                       [checked]="
                         obtenerControl(elemento.campo)?.value === true
                       "
@@ -534,6 +556,7 @@
 
                     <ion-checkbox
                       class="checkbox-documento"
+                      [disabled]="!editar"
                       [checked]="
                         obtenerControl(elemento.campo)?.value === true
                       "
@@ -678,6 +701,7 @@
 
                     <ion-checkbox
                       class="checkbox-documento"
+                      [disabled]="!editar"
                       [checked]="
                         obtenerControl(hijo.campo)?.value === true
                       "
@@ -731,6 +755,7 @@
 
                     <ion-checkbox
                       class="checkbox-documento"
+                      [disabled]="!editar"
                       [checked]="
                         obtenerControl(hijo.campo)?.value === true
                       "
@@ -893,6 +918,7 @@
                       >
 
                         <input
+                          [disabled]="!editar"
                           type="radio"
                           [attr.name]="hijo.atributos['name']"
                           [attr.value]="hijo.atributos['value']"
@@ -1066,6 +1092,7 @@
                 type="button"
                 size="small"
                 fill="outline"
+                *ngIf="!solicitud || editar"
                 (click)="abrirSelectorDocumento(doc)">
                 <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
                 {{ totalArchivos(doc) > 0 && maxDoc(doc) === 1 ? 'Reemplazar archivo' : 'Seleccionar archivo' }}
@@ -1094,6 +1121,7 @@
           <ion-button
             type="button"
             fill="outline"
+            *ngIf="!solicitud || editar"
             (click)="volver()">
 
             Cancelar
@@ -1103,6 +1131,7 @@
 
           <ion-button
             type="submit"
+            *ngIf="!solicitud || editar"
             [disabled]="
               formSolicitud.invalid || !documentosValidos || guardando 
             ">

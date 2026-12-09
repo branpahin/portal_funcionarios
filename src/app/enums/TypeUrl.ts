@@ -58,6 +58,7 @@ export enum TypeServicio{
     realizarSolicitud='Solicitudes/CreateSolicitud',
     obtenerMisSolicitudesPag = 'Solicitudes/GetSolicitudesPag',
     GetSolicitudInfoAdmin = 'Solicitudes/GetSolicitudInfoAdmin',
+    GetSolicitudInfo= 'Solicitudes/GetSolicitudInfo',
     UpdateSolicitud = 'Solicitudes/UpdateSolicitud',
     UpdateEstadoSolicitud = 'Solicitudes/UpdateEstadoSolicitud',
     GetIDColaboradoresPag = 'Solicitudes/GetIDColaboradoresPag',

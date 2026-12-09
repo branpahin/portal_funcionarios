@@ -153,3 +153,26 @@ ion-content::part(scroll)::-webkit-scrollbar-thumb {
 ion-content::part(scroll)::-webkit-scrollbar-thumb:hover {
   background: #e2650f;
 }
+
+.alert-button.cancelar {
+  color: #6b6b6a !important;
+}
+
+.alert-button.rechazar {
+  color: #dc0d15 !important;
+}
+
+.alert-button.aprobar {
+  color: #86a41e !important;
+}
+
+.alert-button-group {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+}
+
+.alert-button {
+  flex: 1 !important;
+  justify-content: center !important;
+}

@@ -8,6 +8,7 @@ import { PortalService } from 'src/services/portal.service';
 import { TypeThemeColor } from 'src/app/enums/TypeThemeColor';
 import { ModuleService } from 'src/services/modulos/module.service';
 import { IAlertAction } from 'src/interfaces/IAlertOptions';
+import { SecureStorageService } from 'src/services/secure-storage.service';
 
 interface CampoSolicitud {
   id: number;
@@ -110,11 +111,6 @@ export class DiligenciarSolicitudPage implements OnInit, AfterViewInit  {
   private firmas = new Map<string, HTMLCanvasElement>();
 
   private campoFirmaSeleccionado: CampoSolicitud | null = null;
-  private readonly ALIAS_RADIO: Record<string, string> = {
-    DEFUNCION_COMPANERO_HIJOS: 'DEFUNCION_COMPANEROS_HIJOS',
-    DEFUNCION_HIJO_30DIAS: 'DEFUNCION_HIJO_RECIEN_NACIDO',
-    DEFUNCION_CONYUGUE_PADRES_HIJOS: 'DEFUNCION_CONYUGE',
-  };
 
   tiposSolicitud: TipoSolicitud[] = [];
   private contextoFirma = new Map<
@@ -126,6 +122,7 @@ export class DiligenciarSolicitudPage implements OnInit, AfterViewInit  {
   formSolicitud: FormGroup = this.fb.group({});
   solicitud:any
   esAdministrador = true
+  rol:number|null = 0;
   elementosHtml: ElementoHtml[] = [];
 
   cargando = false;
@@ -135,6 +132,8 @@ export class DiligenciarSolicitudPage implements OnInit, AfterViewInit  {
   resultadosColaboradores: any[] = [];
   buscandoColaboradores = false;
   mostrarResultados = false;
+  editar:boolean = true;
+  info:boolean = false;
   colaboradorSeleccionado: any = null;
   private busquedaSeq = 0; 
 
@@ -144,6 +143,7 @@ export class DiligenciarSolicitudPage implements OnInit, AfterViewInit  {
     private service:PortalService,
     private UserInteractionService: UserInteractionService,
     private moduleService:ModuleService,
+    private secureStorage: SecureStorageService,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef 
   ) {
@@ -166,7 +166,13 @@ export class DiligenciarSolicitudPage implements OnInit, AfterViewInit  {
     });
   }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    this.rol = await this.secureStorage.get<number>('rolSeleccionado');
+    if(this.rol!=236){
+      this.esAdministrador = true
+    }else{
+      this.esAdministrador = false
+    }
     this.obtenerTiposSolicitud();
   }
 
@@ -213,7 +219,6 @@ export class DiligenciarSolicitudPage implements OnInit, AfterViewInit  {
   }
 
   seleccionarTipoSolicitud(tipo: TipoSolicitud, valores?: any): void {
-
     this.tipoSolicitudSeleccionado = tipo;
 
     this.firmas.clear();
@@ -242,6 +247,13 @@ export class DiligenciarSolicitudPage implements OnInit, AfterViewInit  {
       );
 
       this.formSolicitud.patchValue(valoresFormulario);
+      if (this.solicitud) {
+        this.formSolicitud.disable();
+        this.editar = false;
+        this.info = true
+      }else{
+        this.editar = true;
+      }
     }
 
 
@@ -406,44 +418,84 @@ export class DiligenciarSolicitudPage implements OnInit, AfterViewInit  {
   obtenerSolicitudPorId(id: number): void {
 
     this.cargando = true;
+    if(this.esAdministrador){
+      this.service.obtenerSolicitudPorId(id).subscribe({
+        next: (resp: any) => {
 
-    this.service.obtenerSolicitudPorId(id).subscribe({
-      next: (resp: any) => {
+          const solicitud = resp?.data?.datos;
 
-        const solicitud = resp?.data?.datos;
+          if (!solicitud) {
+            this.cargando = false;
+            return;
+          }
 
-        if (!solicitud) {
-          this.cargando = false;
-          return;
-        }
-
-        const idTipoSolicitud = Number(
-          solicitud.iD_TIPO_SOLICITUD
-        );
-
-        const tipo = this.tiposSolicitud.find(
-          x => x.id === idTipoSolicitud
-        );
-
-        if (!tipo) {
-          console.error(
-            'No se encontró el tipo de solicitud:',
-            idTipoSolicitud
+          const idTipoSolicitud = Number(
+            solicitud.iD_TIPO_SOLICITUD
           );
 
+          const tipo = this.tiposSolicitud.find(
+            x => x.id === idTipoSolicitud
+          );
+
+          if (!tipo) {
+            console.error(
+              'No se encontró el tipo de solicitud:',
+              idTipoSolicitud
+            );
+
+            this.cargando = false;
+            return;
+          }
+
+          this.seleccionarTipoSolicitud(tipo, solicitud);
+
           this.cargando = false;
-          return;
+        },
+
+        error: () => {
+          this.cargando = false;
         }
+      });
+    } else {
+      this.service.obtenerSolicitudPorIdUsuario(id).subscribe({
+        next: (resp: any) => {
 
-        this.seleccionarTipoSolicitud(tipo, solicitud);
+          const solicitud = resp?.data?.datos;
 
-        this.cargando = false;
-      },
+          if (!solicitud) {
+            this.cargando = false;
+            return;
+          }
 
-      error: () => {
-        this.cargando = false;
-      }
-    });
+          const idTipoSolicitud = Number(
+            solicitud.iD_TIPO_SOLICITUD
+          );
+
+          const tipo = this.tiposSolicitud.find(
+            x => x.id === idTipoSolicitud
+          );
+
+          if (!tipo) {
+            console.error(
+              'No se encontró el tipo de solicitud:',
+              idTipoSolicitud
+            );
+
+            this.cargando = false;
+            return;
+          }
+
+          this.seleccionarTipoSolicitud(tipo, solicitud);
+
+          this.cargando = false;
+        },
+
+        error: () => {
+          this.cargando = false;
+        }
+      });
+    }
+    
   }
 
   crearFormulario(campos: CampoSolicitud[]): void {

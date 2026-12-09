@@ -143,7 +143,7 @@ bootstrapApplication(AppComponent, {
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: HTTP_INTERCEPTORS, useClass: EncryptionInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: ClientIdInterceptor, multi: true},
-    { provide: HTTP_INTERCEPTORS, useClass: AuthErrorInterceptor, multi: true},
+    // { provide: HTTP_INTERCEPTORS, useClass: AuthErrorInterceptor, multi: true},
     provideIonicAngular(),
     importProvidersFrom(IonicModule),
     provideRouter(routes, withPreloading(PreloadAllModules), withHashLocation()),

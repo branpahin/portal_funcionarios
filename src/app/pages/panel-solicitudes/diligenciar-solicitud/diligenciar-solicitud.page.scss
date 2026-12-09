@@ -73,6 +73,22 @@ ion-header{
   min-width: 0;
 }
 
+.titulo-acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  h2 {
+    margin: 0;
+  }
+
+  ion-button {
+    margin: 0;
+    font-size: 13px;
+    text-transform: none;
+  }
+}
+
 .buscador-colaborador {
   position: relative;
   width: 360px;

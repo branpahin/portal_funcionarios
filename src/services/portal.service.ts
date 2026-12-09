@@ -64,6 +64,7 @@ export class PortalService {
   private realizarSolicitud = TypeServicio.realizarSolicitud
   private obtenerMisSolicitudesPag = TypeServicio.obtenerMisSolicitudesPag
   private GetSolicitudInfoAdmin = TypeServicio.GetSolicitudInfoAdmin
+  private GetSolicitudInfo = TypeServicio.GetSolicitudInfo
   private UpdateSolicitud = TypeServicio.UpdateSolicitud
   private UpdateEstadoSolicitud = TypeServicio.UpdateEstadoSolicitud
   private GetIDColaboradoresPag = TypeServicio.GetIDColaboradoresPag
@@ -243,6 +244,12 @@ export class PortalService {
     const params = new HttpParams()
       .set('id_solicitud', id)
     return this.httpService.GetParamsCore(this.GetSolicitudInfoAdmin,params);
+  }
+
+  obtenerSolicitudPorIdUsuario(id: number): Observable<any>{
+    const params = new HttpParams()
+      .set('id_solicitud', id)
+    return this.httpService.GetParamsCore(this.GetSolicitudInfo,params);
   }
 
   descargarAnexo(id:number): Observable<any>{

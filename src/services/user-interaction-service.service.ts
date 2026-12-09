@@ -44,6 +44,7 @@ export class UserInteractionService {
     header: string = 'Notificación',
     inputs?: any[]
   ): Promise<HTMLIonAlertElement | void> {
+
     if ((checkIsShowAlert && !this.showAlert) || !checkIsShowAlert) {
       this.showAlert = true;
 
@@ -51,7 +52,10 @@ export class UserInteractionService {
         backdropDismiss: true,
         header,
         message,
-        buttons: actions,
+        buttons: actions.map(action => ({
+          ...action,
+          cssClass: action.text.toLowerCase()
+        })),
         ...(inputs ? { inputs } : {})
       });
 
