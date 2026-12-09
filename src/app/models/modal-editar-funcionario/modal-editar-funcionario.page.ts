@@ -1382,7 +1382,8 @@ export class ModalEditarFuncionarioPage implements OnInit {
                 }
               }
             ]
-            if(this.empleadoForm.get("ESTADO")?.value!="8"){
+            const estado = Number(this.empleadoForm.get("ESTADO")?.value);
+            if(estado !== 8){
               this.UserInteractionService.presentAlertActions(
                 '¡Se ha realizado un cambio en el formulario!',
                 action,
